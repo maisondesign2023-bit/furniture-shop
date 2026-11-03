@@ -1,8 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const LINE_ID = "@693hrvam";
 
 export default function LineButton() {
+  const pathname = usePathname();
+  // 後台不需要客人用的 LINE 按鈕，而且固定在右下角會擋到後台的按鈕
+  if (pathname?.startsWith("/admin")) return null;
+
   return (
     <Link
       href={`https://line.me/R/ti/p/${LINE_ID}`}
