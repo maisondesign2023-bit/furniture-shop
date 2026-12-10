@@ -3,7 +3,7 @@ import { createPublicSupabase } from "@/lib/supabase/public";
 export const runtime = "edge";
 
 // Meta（Facebook / Instagram）商品目錄用的商品資料檔，
-// 在商務管理工具的「使用網址」填入 https://網站網址/feed/meta.xml 即可，Meta 會定期自動來讀取。
+// 在商務管理工具的「使用網址」填入 https://網站網址/feed/meta 即可，Meta 會定期自動來讀取。
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bova-living.com";
 const BRAND = process.env.NEXT_PUBLIC_SITE_NAME || "Bova Living";
 
