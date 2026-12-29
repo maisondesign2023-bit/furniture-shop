@@ -1,6 +1,8 @@
 import { createPublicSupabase } from "@/lib/supabase/public";
 
 export const runtime = "edge";
+// 每次請求都重新查資料庫，避免把資料庫異常時的空結果當成正常目錄快取起來
+export const dynamic = "force-dynamic";
 
 // Meta（Facebook / Instagram）商品目錄用的商品資料檔，
 // 在商務管理工具的「使用網址」填入 https://網站網址/feed/meta 即可，Meta 會定期自動來讀取。
@@ -38,7 +40,7 @@ type FeedProduct = {
 
 export async function GET() {
   const supabase = createPublicSupabase();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("products")
     .select(
       "id, name, slug, price, size_prices, stock, description, categories(name), product_images(url, sort_order)"
@@ -47,7 +49,15 @@ export async function GET() {
     .order("sort_order")
     .order("created_at", { ascending: false });
 
-  const items = ((data ?? []) as unknown as FeedProduct[])
+  // 資料庫出錯時不能回傳空目錄，否則 Meta 會以為所有商品都下架了
+  if (error || !data) {
+    return new Response("Service temporarily unavailable", {
+      status: 503,
+      headers: { "Cache-Control": "no-store", "Retry-After": "600" },
+    });
+  }
+
+  const items = (data as unknown as FeedProduct[])
     .map((p) => {
       const images = (p.product_images ?? []).slice().sort((a, b) => a.sort_order - b.sort_order);
       // Meta 規定每個商品一定要有圖片，沒有圖片的先略過
